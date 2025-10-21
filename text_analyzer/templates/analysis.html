@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Анализ частоты слов</title>
+    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4efe9 100%);
+            margin: 0;
+            padding: 20px;
+            color: #2d3748;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+        }
+
+        h1 {
+            color: #2d5e3b;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            color: #2d5e3b;
+            border-bottom: 2px solid #48bb78;
+            padding-bottom: 10px;
+            margin-top: 40px;
+        }
+
+        h3 {
+            color: #dd6b20;
+            margin-bottom: 15px;
+        }
+
+        form {
+            background: #f0fff4;
+            padding: 25px;
+            border-radius: 10px;
+            border: 2px dashed #68d391;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: #2d5e3b;
+            font-size: 1.1em;
+        }
+
+        input[type="file"] {
+            margin: 15px 0;
+            padding: 10px;
+            border: 2px solid #48bb78;
+            border-radius: 5px;
+            background: white;
+        }
+
+        button {
+            background: linear-gradient(45deg, #48bb78, #38a169);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(72, 187, 120, 0.3);
+        }
+
+        button:hover {
+            background: linear-gradient(45deg, #38a169, #2f855a);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(72, 187, 120, 0.4);
+        }
+
+        .results {
+            margin-top: 30px;
+        }
+
+        .chart-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .chart {
+            flex: 1;
+            min-width: 300px;
+            background: #fffaf0;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #dd6b20;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .table {
+            background: #f0fff4;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        th {
+            background: linear-gradient(45deg, #48bb78, #38a169);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: bold;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        tr:nth-child(even) {
+            background: #f7fafc;
+        }
+
+        tr:hover {
+            background: #edf2f7;
+            transition: background 0.3s ease;
+        }
+
+        .placeholder {
+            text-align: center;
+            padding: 40px;
+            background: #fffaf0;
+            border-radius: 10px;
+            border: 2px dashed #f6ad55;
+            margin-top: 20px;
+        }
+
+        .placeholder p {
+            color: #dd6b20;
+            font-size: 1.2em;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Анализ частоты слов в тексте</h1>
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div>
+                <label for="text_file">📁 Загрузите текстовый файл:</label>
+                <input type="file" name="text_file" id="text_file" accept=".txt" required>
+            </div>
+            <button type="submit">🔍 Проанализировать текст</button>
+        </form>
+
+        {% if file_uploaded %}
+            <div class="results">
+                <h2>📈 Результаты анализа</h2>
+
+                <div class="chart-container">
+                    <div class="chart">
+                        <h3>📊 Столбчатая диаграмма</h3>
+                        <div id="column_chart" style="width: 100%; height: 400px;"></div>
+                    </div>
+
+                    <div class="chart">
+                        <h3>🥧 Круговая диаграмма</h3>
+                        <div id="pie_chart" style="width: 100%; height: 400px;"></div>
+                    </div>
+                </div>
+
+                <div class="table">
+                    <h3>🏆 Топ-10 самых частых слов</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Слово</th>
+                                <th>Частота</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for word, frequency in results %}
+                            <tr>
+                                <td>{{ word }}</td>
+                                <td>{{ frequency }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <script type="text/javascript">
+                google.charts.load('current', {'packages':['corechart']});
+                google.charts.setOnLoadCallback(drawCharts);
+
+                function drawCharts() {
+                    var data = google.visualization.arrayToDataTable({{ chart_data_json|safe }});
+
+                    var columnOptions = {
+                        title: 'Частота слов',
+                        width: '100%',
+                        height: 400,
+                        legend: { position: 'none' },
+                        colors: ['#48bb78'],
+                        backgroundColor: '#fffaf0',
+                        chartArea: {width: '80%', height: '70%'}
+                    };
+
+                    var pieOptions = {
+                        title: 'Распределение слов',
+                        width: '100%',
+                        height: 400,
+                        backgroundColor: '#fffaf0',
+                        chartArea: {width: '80%', height: '70%'},
+                        colors: ['#48bb78', '#38a169', '#2d5e3b', '#68d391', '#9ae6b4', '#c6f6d5', '#22543d', '#276749', '#2f855a', '#38a169']
+                    };
+
+                    var columnChart = new google.visualization.ColumnChart(document.getElementById('column_chart'));
+                    var pieChart = new google.visualization.PieChart(document.getElementById('pie_chart'));
+
+                    columnChart.draw(data, columnOptions);
+                    pieChart.draw(data, pieOptions);
+                }
+            </script>
+        {% else %}
+            <div class="placeholder">
+                <p>✨ Загрузите текстовый файл для анализа частоты слов</p>
+                <div id="placeholder_chart" style="width: 100%; height: 400px;"></div>
+            </div>
+
+            <script type="text/javascript">
+                google.charts.load('current', {'packages':['corechart']});
+                google.charts.setOnLoadCallback(drawPlaceholderChart);
+
+                function drawPlaceholderChart() {
+                    var data = google.visualization.arrayToDataTable([
+                        ['Действие', 'Значение'],
+                        ['Загрузите файл для анализа', 1]
+                    ]);
+
+                    var options = {
+                        title: 'Здесь появятся результаты анализа',
+                        width: '100%',
+                        height: 400,
+                        colors: ['#dd6b20'],
+                        backgroundColor: '#fffaf0'
+                    };
+
+                    var chart = new google.visualization.ColumnChart(document.getElementById('placeholder_chart'));
+                    chart.draw(data, options);
+                }
+            </script>
+        {% endif %}
+    </div>
+</body>
+</html>
